@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
+  <title id="t">전화를 끊으면, 폰에 대화록이 생깁니다</title>
+  <desc id="d">갤럭시 폰이 통화를 녹음하면 Syncthing이 녹음을 내 컴퓨터로 옮기고, 컴퓨터가 받아쓰고 화자를 나눈 대화록을 Syncthing이 다시 폰으로 돌려보냅니다.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#55657F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="520" fill="#F5F8FC"/>
+
+  <text x="60" y="76" font-size="34" font-weight="700" fill="#050C20">전화를 끊으면, 폰에 대화록이 생깁니다</text>
+  <text x="60" y="112" font-size="17" fill="#55657F">녹음은 내 컴퓨터 안에서 글로 바뀝니다. 다른 회사 서버로 보내지 않습니다.</text>
+  <line x1="60" y1="140" x2="1140" y2="140" stroke="#D3DCE9" stroke-width="1"/>
+
+  <!-- 1. 폰: 통화 녹음 -->
+  <rect x="150" y="178" width="120" height="216" rx="18" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="210" cy="194" r="3.5" fill="#050C20"/>
+  <g stroke="#7EA6DA" stroke-width="5" stroke-linecap="round">
+    <line x1="174" y1="278" x2="174" y2="294"/>
+    <line x1="186" y1="266" x2="186" y2="306"/>
+    <line x1="198" y1="252" x2="198" y2="320"/>
+    <line x1="210" y1="270" x2="210" y2="302"/>
+    <line x1="222" y1="258" x2="222" y2="314"/>
+    <line x1="234" y1="272" x2="234" y2="300"/>
+    <line x1="246" y1="280" x2="246" y2="292"/>
+  </g>
+  <text x="210" y="356" font-size="13" fill="#55657F" text-anchor="middle">통화 녹음</text>
+
+  <!-- 화살표 1 -->
+  <line x1="296" y1="286" x2="474" y2="286" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="385" y="270" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">Syncthing</text>
+  <text x="385" y="310" font-size="13" fill="#55657F" text-anchor="middle">녹음을 컴퓨터로</text>
+
+  <!-- 2. 내 컴퓨터 -->
+  <rect x="496" y="196" width="208" height="140" rx="10" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <line x1="600" y1="336" x2="600" y2="368" stroke="#050C20" stroke-width="2"/>
+  <line x1="556" y1="368" x2="644" y2="368" stroke="#050C20" stroke-width="2" stroke-linecap="round"/>
+  <text x="600" y="258" font-size="19" font-weight="700" fill="#050C20" text-anchor="middle">받아쓰기</text>
+  <line x1="540" y1="272" x2="660" y2="272" stroke="#D3DCE9" stroke-width="1"/>
+  <text x="600" y="302" font-size="19" font-weight="700" fill="#050C20" text-anchor="middle">화자 구분</text>
+
+  <!-- 화살표 2 -->
+  <line x1="726" y1="286" x2="904" y2="286" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="815" y="270" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">Syncthing</text>
+  <text x="815" y="310" font-size="13" fill="#55657F" text-anchor="middle">대화록을 폰으로</text>
+
+  <!-- 3. 폰: 대화록 -->
+  <rect x="930" y="178" width="120" height="216" rx="18" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="990" cy="194" r="3.5" fill="#050C20"/>
+  <g font-size="10.5">
+    <circle cx="948" cy="232" r="4" fill="#050C20"/>
+    <text x="958" y="236" fill="#55657F">00:02 화자 1</text>
+    <text x="946" y="254" font-size="12" font-weight="600" fill="#050C20">여보세요</text>
+    <circle cx="948" cy="284" r="4" fill="#7EA6DA"/>
+    <text x="958" y="288" fill="#55657F">00:04 화자 2</text>
+    <text x="946" y="306" font-size="12" font-weight="600" fill="#050C20">네, 안녕하세요</text>
+    <circle cx="948" cy="336" r="4" fill="#050C20"/>
+    <text x="958" y="340" fill="#55657F">00:07 화자 1</text>
+    <line x1="946" y1="354" x2="1024" y2="354" stroke="#D3DCE9" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- 설명 -->
+  <g text-anchor="middle">
+    <text x="210" y="440" font-size="17" font-weight="700" fill="#050C20">1. 통화가 녹음됩니다</text>
+    <text x="210" y="466" font-size="13.5" fill="#55657F">갤럭시의 통화 자동 녹음</text>
+    <text x="600" y="440" font-size="17" font-weight="700" fill="#050C20">2. 내 컴퓨터가 글로 바꿉니다</text>
+    <text x="600" y="466" font-size="13.5" fill="#55657F">NVIDIA 그래픽카드가 달린 Linux PC 한 대</text>
+    <text x="990" y="440" font-size="17" font-weight="700" fill="#050C20">3. 폰에서 대화록을 엽니다</text>
+    <text x="990" y="466" font-size="13.5" fill="#55657F">누가 언제 무슨 말을 했는지</text>
+  </g>
+</svg>

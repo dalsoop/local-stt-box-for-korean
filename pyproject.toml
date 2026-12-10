@@ -1,0 +1,37 @@
+[project]
+name = "local-stt-box-for-korean"
+version = "0.1.0"
+description = "Local STT Box for Korean — Cohere Transcribe 2.0 (BF16) + NVIDIA Nemotron 3 Diarization 로컬 전사·화자분리 서버 (폴더 워처와 설치 도구는 Rust CLI local-stt-box)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+    { name = "윤정한" },
+    { name = "대송" },
+    { name = "서라율" },
+]
+dependencies = [
+    "av>=15.0.0",
+    "fastapi>=0.115.0",
+    "numpy>=2.0.0",
+    "python-multipart>=0.0.12",
+    "soundfile>=0.13.0",
+    "soxr>=0.5.0",
+    "torch>=2.6.0",
+    "torchaudio>=2.6.0",
+    "transformers @ git+https://github.com/huggingface/transformers@61d9746af671bc6d9fc91fe5b86215b6bd2f2c78",
+    "uvicorn>=0.34.0",
+]
+
+[project.scripts]
+onprem-stt-server = "onprem_stt.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["python/onprem_stt"]
+
+[tool.hatch.metadata]
+allow-direct-references = true

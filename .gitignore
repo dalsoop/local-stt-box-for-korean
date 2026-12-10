@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+bin/
+vendor/
+models/
+*.wav
+*.m4a
+*.mp3
+*.log
+.DS_Store
+*.ogg
+*.flac
+incoming/
+notes/
+state/
+target/

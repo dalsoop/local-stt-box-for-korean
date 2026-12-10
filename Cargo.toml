@@ -1,0 +1,28 @@
+[package]
+name = "local-stt-box"
+version = "0.1.0"
+edition = "2021"
+description = "갤럭시 통화 녹음을 화자별 대화록(Markdown)으로 바꿔 주는 로컬 STT 박스의 설치·실행 도구"
+license = "MIT"
+authors = ["윤정한", "대송", "서라율"]
+repository = "https://github.com/dalsoop/local-stt-box-for-korean"
+
+[[bin]]
+name = "local-stt-box"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 서버는 같은 컴퓨터의 http:// 주소입니다. TLS 는 넣지 않았습니다.
+ureq = { version = "2", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"
+tiny_http = "0.12"
+
+[profile.release]
+strip = true
