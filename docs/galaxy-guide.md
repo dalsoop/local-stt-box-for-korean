@@ -3,7 +3,7 @@
 전화를 끊으면, 잠시 뒤 폰의 `Documents/통화록` 폴더에 화자별 대화록이 생기게 하는 방법입니다.
 처음 해 보는 분을 기준으로 적었습니다. 위에서부터 차례로 따라 하면 됩니다.
 
-AI 코딩 에이전트에게 맡기려면 [README](../README.md#설치-에이전트에게-맡기기)의 프롬프트를 붙여넣으세요. 에이전트는 [AGENT_SETUP.md](../AGENT_SETUP.md)를 읽고 PC 쪽을 대신 해 줍니다.
+AI 코딩 에이전트에게 맡기려면 [README](../README.md#2-설치)의 프롬프트를 붙여넣으세요. 에이전트는 [AGENT_SETUP.md](../AGENT_SETUP.md)를 읽고 PC 쪽을 대신 해 줍니다.
 
 ```
 갤럭시 폰                                 집 PC (이 저장소)
@@ -19,7 +19,7 @@ Documents/통화록  ◀─── Syncthing ─────   notes/      대화
 ## 준비물
 
 - 통화 녹음 기능이 있는 갤럭시 폰
-- NVIDIA 그래픽카드가 달린 Linux PC (자세한 조건은 [README](../README.md#필요한-것))
+- NVIDIA 그래픽카드가 달린 Linux PC (자세한 조건은 [README](../README.md#1-준비물))
 - 폰과 PC가 같은 와이파이에 있으면 처음 연결이 쉽습니다
 
 메뉴 이름은 One UI 버전이나 앱 버전에 따라 조금 다를 수 있습니다. 이름이 똑같지 않으면 비슷한 뜻의 메뉴를 찾아 주세요.
@@ -202,6 +202,14 @@ loginctl enable-linger "$USER"
 `.md` 는 그냥 글자 파일이라 아무 메모 앱으로나 열립니다. 옵시디언 같은 Markdown 앱에서 `Documents/통화록` 을 열면 더 보기 좋습니다.
 
 ---
+
+## 잘 돌고 있는지 보기
+
+```bash
+./target/release/local-stt-box status
+```
+
+녹음이 몇 개 들어왔고, 그중 몇 개가 대화록이 됐고, 밀린 것이 있는지 보여 줍니다. 읽는 법은 [README](../README.md#4-잘-돌고-있는지-보기)에 있습니다.
 
 ## 잘 안 될 때
 

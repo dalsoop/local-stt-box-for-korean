@@ -6,7 +6,7 @@ use std::time::Duration;
 use anyhow::{bail, Context, Result};
 use clap::{Args, Parser, Subcommand};
 
-use local_stt_box::{doctor, init, paths, serve, watch};
+use local_stt_box::{doctor, init, paths, serve, status, watch};
 
 const DEFAULT_SERVER_URL: &str = "http://127.0.0.1:9010";
 
@@ -42,6 +42,24 @@ enum Cmd {
     Serve,
     /// incoming/ 을 지켜보다가 새 녹음이 들어오면 notes/ 에 대화록을 씁니다
     Watch(WatchArgs),
+    /// 녹음과 대화록이 얼마나 쌓였고 밀린 것이 있는지 보여 줍니다
+    Status(StatusArgs),
+}
+
+#[derive(Args)]
+struct StatusArgs {
+    /// 받아쓰기 서버 주소
+    #[arg(long, env = "STT_SERVER_URL", default_value = DEFAULT_SERVER_URL)]
+    server_url: String,
+    /// 녹음이 들어오는 폴더 [기본: <저장소>/incoming]
+    #[arg(long, env = "STT_INCOMING_DIR", value_name = "폴더")]
+    incoming: Option<PathBuf>,
+    /// 대화록을 쓰는 폴더 [기본: <저장소>/notes]
+    #[arg(long, env = "STT_NOTES_DIR", value_name = "폴더")]
+    notes: Option<PathBuf>,
+    /// 처리 기록 파일 [기본: <저장소>/state/seen.json]
+    #[arg(long, env = "STT_STATE_FILE", value_name = "파일")]
+    state_file: Option<PathBuf>,
 }
 
 #[derive(Args)]
@@ -143,6 +161,24 @@ fn main_inner() -> Result<ExitCode> {
             };
             watch::run(&cfg, &opts)?;
             Ok(ExitCode::SUCCESS)
+        }
+        Cmd::Status(args) => {
+            let base = match root {
+                Some(root) => root,
+                None => env::current_dir().context("지금 폴더를 알 수 없습니다")?,
+            };
+            let cfg = watch::Config {
+                incoming: args.incoming.unwrap_or_else(|| base.join("incoming")),
+                notes: args.notes.unwrap_or_else(|| base.join("notes")),
+                state_file: args.state_file.unwrap_or_else(|| base.join("state/seen.json")),
+                server_url: args.server_url,
+                settle: Duration::ZERO,
+                timeout: Duration::from_secs(5),
+            };
+            let (text, clean) = status::report(&cfg)?;
+            print!("{text}");
+            // 밀렸거나 포기한 녹음이 있거나 서버가 준비되지 않았으면 1 로 끝납니다.
+            Ok(if clean { ExitCode::SUCCESS } else { ExitCode::FAILURE })
         }
     }
 }

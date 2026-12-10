@@ -2,7 +2,7 @@
 
 [README](../README.md)에서 뺀 자세한 내용입니다. 설치는 [AGENT_SETUP.md](../AGENT_SETUP.md)(에이전트용)나 [갤럭시 자동 연결 가이드](galaxy-guide.md)(직접 할 때)를 보세요.
 
-## 명령 네 개
+## 명령 다섯 개
 
 ```bash
 git clone https://github.com/dalsoop/local-stt-box-for-korean.git
@@ -18,6 +18,7 @@ cargo build --release          # ./target/release/local-stt-box 가 생깁니다
 | `local-stt-box init [--systemd]` | 처음 한 번 하는 설치입니다. |
 | `local-stt-box serve` | 받아쓰기·화자 구분 서버를 띄웁니다. |
 | `local-stt-box watch` | `incoming/` 을 지켜보다가 `notes/` 에 대화록을 씁니다. |
+| `local-stt-box status` | 녹음과 대화록이 얼마나 쌓였고 밀린 것이 있는지 보여 줍니다. |
 
 ### `doctor`
 
@@ -67,6 +68,12 @@ cargo build --release          # ./target/release/local-stt-box 가 생깁니다
 | `--state-file` | `STT_STATE_FILE` | `<저장소>/state/seen.json` | 처리 기록 파일 |
 
 저장소 폴더는 지금 폴더와 실행 파일 위치에서 찾습니다. 다른 곳을 쓰려면 모든 명령 앞에 `--root <폴더>` 를 줍니다.
+
+### `status`
+
+읽기만 합니다. `incoming/` 의 녹음 수와 가장 최근 녹음 시각, `notes/` 의 대화록 수와 마지막 처리 시각, 서버가 준비됐는지를 보여 주고, 녹음이 각각 어떻게 됐는지(대화록을 씀, 말소리 없음, 건너뜀, 포기, 다시 시도 예정, 아직 처리 안 함) 셉니다. 포기한 녹음은 이름과 이유를 다섯 개까지 보여 줍니다.
+
+밀렸거나 포기한 녹음이 있거나 서버가 준비되지 않았으면 종료 코드가 1입니다. `--server-url`, `--incoming`, `--notes`, `--state-file` 과 같은 이름의 환경 변수는 `watch` 와 같습니다.
 
 ## 서버가 하는 일
 

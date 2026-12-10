@@ -28,11 +28,11 @@ fn old_file(path: &Path, data: &[u8]) {
 }
 
 #[test]
-fn help_lists_the_four_subcommands() {
+fn help_lists_the_subcommands() {
     let output = bin().arg("--help").output().unwrap();
     assert!(output.status.success());
     let help = text(&output);
-    for name in ["doctor", "init", "serve", "watch"] {
+    for name in ["doctor", "init", "serve", "watch", "status"] {
         assert!(help.contains(name), "{name} 이 도움말에 없습니다:\n{help}");
     }
     let watch_help = text(&bin().args(["watch", "--help"]).output().unwrap());
