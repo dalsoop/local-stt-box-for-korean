@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
+  <title id="t">설치할 때 누가 무엇을 하나</title>
+  <desc id="d">PC 쪽 설치는 에이전트가 저장소 받기와 빌드, 점검, 설치, Syncthing 설치, 서비스 켜기, 결과 확인 순서로 합니다. 폰에서는 사용자가 통화 자동 녹음 켜기, Syncthing 앱 설치와 PC 연결, 폴더 2개 공유, 짧은 통화로 확인을 합니다.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#55657F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="400" fill="#F5F8FC"/>
+  <text x="60" y="70" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">에이전트가 PC에서 합니다</text>
+  <rect x="60" y="92" width="160" height="76" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <text x="140" y="126" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">저장소 받기, 빌드</text>
+  <text x="140" y="148" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="middle">cargo build</text>
+  <line x1="224" y1="130" x2="240" y2="130" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="244" y="92" width="160" height="76" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <text x="324" y="126" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">점검</text>
+  <text x="324" y="148" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="middle">doctor</text>
+  <line x1="408" y1="130" x2="424" y2="130" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="428" y="92" width="160" height="76" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <text x="508" y="126" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">설치</text>
+  <text x="508" y="148" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="middle">init</text>
+  <line x1="592" y1="130" x2="608" y2="130" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="612" y="92" width="160" height="76" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <text x="692" y="136" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">Syncthing 설치</text>
+  <line x1="776" y1="130" x2="792" y2="130" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="796" y="92" width="160" height="76" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <text x="876" y="136" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">서비스 켜기</text>
+  <line x1="960" y1="130" x2="976" y2="130" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="980" y="92" width="160" height="76" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <text x="1060" y="126" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">결과 확인</text>
+  <text x="1060" y="148" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="middle">status</text>
+  <line x1="60" y1="208" x2="1140" y2="208" stroke="#D3DCE9" stroke-width="1"/>
+  <text x="60" y="256" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">내가 폰에서 합니다</text>
+  <text x="236" y="256" font-size="14" font-weight="400" fill="#55657F" text-anchor="start">에이전트가 한 단계씩 알려 줍니다</text>
+  <rect x="60" y="278" width="246" height="76" rx="12" fill="#FFFFFF" stroke="#7EA6DA" stroke-width="2"/>
+  <text x="183" y="322" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">통화 자동 녹음 켜기</text>
+  <line x1="310" y1="316" x2="334" y2="316" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="338" y="278" width="246" height="76" rx="12" fill="#FFFFFF" stroke="#7EA6DA" stroke-width="2"/>
+  <text x="461" y="322" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">Syncthing 앱 설치, PC와 연결</text>
+  <line x1="588" y1="316" x2="612" y2="316" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="616" y="278" width="246" height="76" rx="12" fill="#FFFFFF" stroke="#7EA6DA" stroke-width="2"/>
+  <text x="739" y="322" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">폴더 2개 공유</text>
+  <line x1="866" y1="316" x2="890" y2="316" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <rect x="894" y="278" width="246" height="76" rx="12" fill="#FFFFFF" stroke="#7EA6DA" stroke-width="2"/>
+  <text x="1017" y="322" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">짧게 통화해서 확인</text>
+</svg>

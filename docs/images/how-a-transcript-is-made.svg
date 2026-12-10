@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
+  <title id="t">대화록이 만들어지는 과정</title>
+  <desc id="d">받아쓰기가 단어마다 말한 시각을 붙이고, 화자 구분이 누가 언제 말했는지 나눈 뒤, 각 단어를 그 시각에 말하던 화자에게 붙여 대화록 줄을 만듭니다.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#55657F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="470" fill="#F5F8FC"/>
+  <text x="60" y="96" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">1. 받아쓰기</text>
+  <text x="60" y="122" font-size="14" font-weight="400" fill="#55657F" text-anchor="start">단어마다 말한 시각이 붙습니다</text>
+  <text x="60" y="214" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">2. 화자 구분</text>
+  <text x="60" y="240" font-size="14" font-weight="400" fill="#55657F" text-anchor="start">누가 언제 말했는지 나눕니다</text>
+  <text x="60" y="366" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">3. 합치기</text>
+  <text x="60" y="392" font-size="14" font-weight="400" fill="#55657F" text-anchor="start">단어를 그 시각의 화자에게 붙입니다</text>
+  <rect x="392" y="76" width="88" height="38" rx="8" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="436.4" y="101" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">여보세요</text>
+  <rect x="498" y="76" width="58" height="38" rx="8" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="526.8" y="101" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">어제</text>
+  <rect x="566" y="76" width="88" height="38" rx="8" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="610.0" y="101" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">말씀드린</text>
+  <rect x="665" y="76" width="74" height="38" rx="8" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="702.2" y="101" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">견적서</text>
+  <rect x="789" y="76" width="58" height="38" rx="8" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="818.2" y="101" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">아네</text>
+  <rect x="864" y="76" width="58" height="38" rx="8" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="892.5999999999999" y="101" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">오늘</text>
+  <rect x="938" y="76" width="150" height="38" rx="8" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="1013.0" y="101" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">보내드리겠습니다</text>
+  <rect x="380" y="196" width="372" height="22" rx="4" fill="#050C20"/>
+  <text x="390" y="186" font-size="14" font-weight="600" fill="#050C20" text-anchor="start">화자 1</text>
+  <rect x="777" y="196" width="322" height="22" rx="4" fill="#7EA6DA"/>
+  <text x="786.8" y="186" font-size="14" font-weight="600" fill="#050C20" text-anchor="start">화자 2</text>
+  <line x1="380" y1="238" x2="1124" y2="238" stroke="#D3DCE9" stroke-width="1"/>
+  <line x1="380" y1="234" x2="380" y2="242" stroke="#55657F" stroke-width="1"/>
+  <text x="380" y="260" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="middle">0초</text>
+  <line x1="566" y1="234" x2="566" y2="242" stroke="#55657F" stroke-width="1"/>
+  <text x="566" y="260" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="middle">3초</text>
+  <line x1="752" y1="234" x2="752" y2="242" stroke="#55657F" stroke-width="1"/>
+  <text x="752" y="260" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="middle">6초</text>
+  <line x1="938" y1="234" x2="938" y2="242" stroke="#55657F" stroke-width="1"/>
+  <text x="938" y="260" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="middle">9초</text>
+  <line x1="1124" y1="234" x2="1124" y2="242" stroke="#55657F" stroke-width="1"/>
+  <text x="1124" y="260" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="middle">12초</text>
+  <line x1="764" y1="66" x2="764" y2="226" stroke="#55657F" stroke-width="1" stroke-dasharray="4 5"/>
+  <rect x="380" y="318" width="744" height="112" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="408" cy="356" r="6" fill="#050C20"/>
+  <text x="426" y="362" font-size="15" font-weight="400" fill="#55657F" text-anchor="start">[00:00] 화자 1:</text>
+  <text x="550" y="362" font-size="17" font-weight="600" fill="#050C20" text-anchor="start">여보세요 어제 말씀드린 견적서</text>
+  <circle cx="408" cy="396" r="6" fill="#7EA6DA"/>
+  <text x="426" y="402" font-size="15" font-weight="400" fill="#55657F" text-anchor="start">[00:06] 화자 2:</text>
+  <text x="550" y="402" font-size="17" font-weight="600" fill="#050C20" text-anchor="start">아네 오늘 보내드리겠습니다</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
+  <title id="t">통화를 했는데 대화록이 안 보일 때</title>
+  <desc id="d">status 명령의 결과에서 세 가지를 순서대로 봅니다. 가장 최근 녹음이 통화보다 이르면 녹음이 아직 PC에 오지 않은 것이고, 아직 처리하지 않은 녹음이 있으면 받아쓰기가 밀린 것이며, 말소리가 없어 쓰지 않은 녹음이 늘었다면 말소리가 없는 녹음입니다.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#55657F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="400" fill="#F5F8FC"/>
+  <rect x="60" y="50" width="340" height="300" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="94" cy="88" r="15" fill="#050C20"/>
+  <text x="94" y="93.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="120" y="93" font-size="13" font-weight="400" fill="#55657F" text-anchor="start">status 에서 보이는 것</text>
+  <text x="84" y="134" font-size="16.5" font-weight="700" fill="#050C20" text-anchor="start">'가장 최근 녹음'이</text>
+  <text x="84" y="158" font-size="16.5" font-weight="700" fill="#050C20" text-anchor="start">방금 한 통화보다 이릅니다</text>
+  <line x1="84" y1="182" x2="376" y2="182" stroke="#D3DCE9" stroke-width="1"/>
+  <text x="84" y="214" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="start">뜻</text>
+  <text x="84" y="238" font-size="15.5" font-weight="600" fill="#050C20" text-anchor="start">녹음이 아직 PC에 안 왔습니다</text>
+  <text x="84" y="276" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="start">할 일</text>
+  <text x="84" y="300" font-size="15" font-weight="400" fill="#050C20" text-anchor="start">폰의 Syncthing 앱에서</text>
+  <text x="84" y="322" font-size="15" font-weight="400" fill="#050C20" text-anchor="start">'변경 사항 확인'을 켭니다</text>
+  <rect x="430" y="50" width="340" height="300" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="464" cy="88" r="15" fill="#050C20"/>
+  <text x="464" y="93.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="490" y="93" font-size="13" font-weight="400" fill="#55657F" text-anchor="start">status 에서 보이는 것</text>
+  <text x="454" y="134" font-size="16.5" font-weight="700" fill="#050C20" text-anchor="start">'아직 처리하지 않았습니다'가</text>
+  <text x="454" y="158" font-size="16.5" font-weight="700" fill="#050C20" text-anchor="start">0이 아닙니다</text>
+  <line x1="454" y1="182" x2="746" y2="182" stroke="#D3DCE9" stroke-width="1"/>
+  <text x="454" y="214" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="start">뜻</text>
+  <text x="454" y="238" font-size="15.5" font-weight="600" fill="#050C20" text-anchor="start">받아쓰기가 밀렸습니다</text>
+  <text x="454" y="276" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="start">할 일</text>
+  <text x="454" y="300" font-size="15" font-weight="400" fill="#050C20" text-anchor="start">받아쓰기 서버와 워처가</text>
+  <text x="454" y="322" font-size="15" font-weight="400" fill="#050C20" text-anchor="start">켜져 있는지 봅니다</text>
+  <rect x="800" y="50" width="340" height="300" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="834" cy="88" r="15" fill="#050C20"/>
+  <text x="834" y="93.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="860" y="93" font-size="13" font-weight="400" fill="#55657F" text-anchor="start">status 에서 보이는 것</text>
+  <text x="824" y="134" font-size="16.5" font-weight="700" fill="#050C20" text-anchor="start">'말소리가 없어 쓰지</text>
+  <text x="824" y="158" font-size="16.5" font-weight="700" fill="#050C20" text-anchor="start">않았습니다'가 늘었습니다</text>
+  <line x1="824" y1="182" x2="1116" y2="182" stroke="#D3DCE9" stroke-width="1"/>
+  <text x="824" y="214" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="start">뜻</text>
+  <text x="824" y="238" font-size="15.5" font-weight="600" fill="#050C20" text-anchor="start">말소리가 없는 녹음입니다</text>
+  <text x="824" y="276" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="start">할 일</text>
+  <text x="824" y="300" font-size="15" font-weight="400" fill="#050C20" text-anchor="start">받지 않은 전화 같은 녹음입니다.</text>
+  <text x="824" y="322" font-size="15" font-weight="400" fill="#050C20" text-anchor="start">할 일은 없습니다</text>
+</svg>

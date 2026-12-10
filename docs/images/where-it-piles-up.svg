@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
+  <title id="t">무엇이 어디에 쌓이나</title>
+  <desc id="d">통화 녹음은 폰의 Recordings/Call 에 생기고, Syncthing 이 PC 의 incoming 폴더로 옮깁니다. PC 가 받아쓴 대화록은 notes 폴더에 쌓이고, Syncthing 이 폰의 Documents/통화록 으로 돌려보냅니다.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#55657F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="460" fill="#F5F8FC"/>
+  <rect x="60" y="60" width="420" height="360" rx="16" fill="none" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="84" y="98" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">갤럭시 폰</text>
+  <rect x="720" y="60" width="420" height="360" rx="16" fill="none" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="744" y="98" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">내 PC</text>
+  <rect x="90" y="130" width="360" height="92" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="124" cy="176" r="15" fill="#050C20"/>
+  <text x="124" y="181.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="154" y="170" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">Recordings/Call</text>
+  <text x="154" y="196" font-size="14.5" font-weight="400" fill="#55657F" text-anchor="start">통화 녹음이 생기는 곳</text>
+  <rect x="750" y="130" width="360" height="92" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="784" cy="176" r="15" fill="#050C20"/>
+  <text x="784" y="181.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="814" y="170" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">incoming/</text>
+  <text x="814" y="196" font-size="14.5" font-weight="400" fill="#55657F" text-anchor="start">녹음 사본 (읽기만 합니다)</text>
+  <rect x="750" y="296" width="360" height="92" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="784" cy="342" r="15" fill="#050C20"/>
+  <text x="784" y="347.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="814" y="336" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">notes/</text>
+  <text x="814" y="362" font-size="14.5" font-weight="400" fill="#55657F" text-anchor="start">대화록이 쌓이는 곳 (.md)</text>
+  <rect x="90" y="296" width="360" height="92" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
+  <circle cx="124" cy="342" r="15" fill="#050C20"/>
+  <text x="124" y="347.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+  <text x="154" y="336" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">Documents/통화록</text>
+  <text x="154" y="362" font-size="14.5" font-weight="400" fill="#55657F" text-anchor="start">대화록 사본, 폰에서 열어 봅니다</text>
+  <line x1="462" y1="176" x2="738" y2="176" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="600" y="160" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">Syncthing</text>
+  <text x="600" y="200" font-size="13" font-weight="400" fill="#55657F" text-anchor="middle">녹음을 PC로</text>
+  <line x1="738" y1="342" x2="462" y2="342" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="600" y="326" font-size="15" font-weight="600" fill="#050C20" text-anchor="middle">Syncthing</text>
+  <text x="600" y="366" font-size="13" font-weight="400" fill="#55657F" text-anchor="middle">대화록을 폰으로</text>
+  <line x1="930" y1="228" x2="930" y2="290" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="946" y="256" font-size="13.5" font-weight="400" fill="#55657F" text-anchor="start">받아쓰기 + 화자 구분</text>
+  <text x="946" y="274" font-size="12.5" font-weight="400" fill="#55657F" text-anchor="start">(local-stt-box)</text>
+</svg>
