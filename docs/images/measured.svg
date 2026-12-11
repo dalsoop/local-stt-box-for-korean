@@ -1,23 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 290" width="1200" height="290" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
   <title id="t">측정 결과</title>
-  <desc id="d">공개 한국어 음성 382문장에서 받아쓰기는 글자 100자 중 약 4자가 틀렸고, 1시간 녹음 한 건을 대화록으로 만드는 데 64초가 걸렸으며, 그래픽카드 메모리는 최대 5.6 GB 를 썼습니다. RTX 3090 한 대에서 한 번 측정한 값입니다.</desc>
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#55657F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </marker>
-  </defs>
+  <desc id="d">공개 한국어 음성 382문장에서 받아쓰기는 글자 100자 중 약 4자가 틀렸고, 공개 대화 음성 216건에서 화자 구분은 말한 시간 100초 중 약 5초가 틀렸습니다. 1시간 녹음 한 건을 대화록으로 만드는 데 64초가 걸렸고, 그래픽카드 메모리는 최대 5.6 GB 를 사용했습니다. RTX 3090 한 대에서 한 번씩 측정한 값입니다.</desc>
   <rect width="1200" height="290" fill="#F5F8FC"/>
-  <rect x="60" y="50" width="340" height="170" rx="12" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
-  <text x="88" y="92" font-size="15" font-weight="400" fill="#55657F" text-anchor="start">받아쓰기에서 틀린 글자</text>
-  <text x="88" y="150" font-size="40" font-weight="700" fill="#050C20" text-anchor="start">100자 중 약 4자</text>
-  <text x="88" y="190" font-size="13.5" font-weight="400" fill="#55657F" text-anchor="start">공개 한국어 음성 382문장 (80분)</text>
-  <rect x="430" y="50" width="340" height="170" rx="12" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
-  <text x="458" y="92" font-size="15" font-weight="400" fill="#55657F" text-anchor="start">1시간 녹음을 대화록으로</text>
-  <text x="458" y="150" font-size="40" font-weight="700" fill="#050C20" text-anchor="start">64초</text>
-  <text x="458" y="190" font-size="13.5" font-weight="400" fill="#55657F" text-anchor="start">녹음 한 건 기준</text>
-  <rect x="800" y="50" width="340" height="170" rx="12" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
-  <text x="828" y="92" font-size="15" font-weight="400" fill="#55657F" text-anchor="start">그래픽카드 메모리</text>
-  <text x="828" y="150" font-size="40" font-weight="700" fill="#050C20" text-anchor="start">5.6 GB</text>
-  <text x="828" y="190" font-size="13.5" font-weight="400" fill="#55657F" text-anchor="start">1시간 녹음을 처리하는 동안 최대</text>
-  <text x="60" y="256" font-size="14" font-weight="400" fill="#55657F" text-anchor="start">NVIDIA RTX 3090 한 대에서 한 번 측정한 값입니다. 또박또박 읽은 음성으로 측정했으므로 실제 통화에서는 더 틀릴 수 있습니다.</text>
+  <rect x="60" y="50" width="255" height="170" rx="12" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="82" y="92" font-size="15" font-weight="400" fill="#55657F" text-anchor="start">받아쓰기에서 틀린 글자</text>
+  <text x="82" y="148" font-size="31" font-weight="700" fill="#050C20" text-anchor="start">100자 중 약 4자</text>
+  <text x="82" y="190" font-size="13.5" font-weight="400" fill="#55657F" text-anchor="start">공개 한국어 음성 382문장</text>
+  <rect x="335" y="50" width="255" height="170" rx="12" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="357" y="92" font-size="15" font-weight="400" fill="#55657F" text-anchor="start">화자 구분에서 틀린 시간</text>
+  <text x="357" y="148" font-size="31" font-weight="700" fill="#050C20" text-anchor="start">100초 중 약 5초</text>
+  <text x="357" y="190" font-size="13.5" font-weight="400" fill="#55657F" text-anchor="start">공개 대화 음성 216건</text>
+  <rect x="610" y="50" width="255" height="170" rx="12" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="632" y="92" font-size="15" font-weight="400" fill="#55657F" text-anchor="start">1시간 녹음을 대화록으로</text>
+  <text x="632" y="148" font-size="31" font-weight="700" fill="#050C20" text-anchor="start">64초</text>
+  <text x="632" y="190" font-size="13.5" font-weight="400" fill="#55657F" text-anchor="start">녹음 한 건 기준</text>
+  <rect x="885" y="50" width="255" height="170" rx="12" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
+  <text x="907" y="92" font-size="15" font-weight="400" fill="#55657F" text-anchor="start">그래픽카드 메모리</text>
+  <text x="907" y="148" font-size="31" font-weight="700" fill="#050C20" text-anchor="start">5.6 GB</text>
+  <text x="907" y="190" font-size="13.5" font-weight="400" fill="#55657F" text-anchor="start">1시간 녹음 처리 중 최대</text>
+  <text x="60" y="256" font-size="14" font-weight="400" fill="#55657F" text-anchor="start">NVIDIA RTX 3090 한 대에서 한 번씩 측정한 값입니다. 공개 음성으로 측정했으므로 실제 통화에서는 오류가 더 많을 수 있습니다.</text>
 </svg>
