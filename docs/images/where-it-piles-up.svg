@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
-  <title id="t">무엇이 어디에 쌓이나</title>
+  <title id="t">파일 저장 위치</title>
   <desc id="d">통화 녹음은 폰의 Recordings/Call 에 생기고, Syncthing 이 PC 의 incoming 폴더로 옮깁니다. PC 가 받아쓴 대화록은 notes 폴더에 쌓이고, Syncthing 이 폰의 Documents/통화록 으로 돌려보냅니다.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">

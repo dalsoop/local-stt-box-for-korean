@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" width="1200" height="390" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
-  <title id="t">내 컴퓨터 안에서 일하는 모델 두 개</title>
+  <title id="t">내 컴퓨터에서 실행하는 두 모델</title>
   <desc id="d">통화 녹음이 내 컴퓨터로 들어오면 Cohere Transcribe 2.0 이 말을 글로 옮기고 NVIDIA Nemotron 3 Diarization 이 누가 말했는지 나눠서 대화록이 됩니다. 녹음은 이 컴퓨터 밖으로 나가지 않습니다.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
@@ -11,7 +11,7 @@
   <!-- 들어오는 것 -->
   <rect x="60" y="150" width="130" height="90" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
   <text x="125" y="190" font-size="17" font-weight="700" fill="#050C20" text-anchor="middle">통화 녹음</text>
-  <text x="125" y="214" font-size="13.5" fill="#55657F" text-anchor="middle">소리 파일</text>
+  <text x="125" y="214" font-size="13.5" fill="#55657F" text-anchor="middle">음성 파일</text>
   <line x1="196" y1="195" x2="232" y2="195" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
 
   <!-- 내 컴퓨터 -->
@@ -39,5 +39,5 @@
   <line x1="966" y1="195" x2="1002" y2="195" stroke="#55657F" stroke-width="1.6" marker-end="url(#a)"/>
   <rect x="1010" y="150" width="130" height="90" rx="12" fill="#FFFFFF" stroke="#050C20" stroke-width="2"/>
   <text x="1075" y="190" font-size="17" font-weight="700" fill="#050C20" text-anchor="middle">대화록</text>
-  <text x="1075" y="214" font-size="13.5" fill="#55657F" text-anchor="middle">글자 파일 (.md)</text>
+  <text x="1075" y="214" font-size="13.5" fill="#55657F" text-anchor="middle">텍스트 (.md)</text>
 </svg>

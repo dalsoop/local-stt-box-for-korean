@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
-  <title id="t">설치할 때 누가 무엇을 하나</title>
+  <title id="t">설치 역할 분담</title>
   <desc id="d">PC 쪽 설치는 에이전트가 저장소 받기와 빌드, 점검, 설치, Syncthing 설치, 서비스 켜기, 결과 확인 순서로 합니다. 폰에서는 사용자가 통화 자동 녹음 켜기, Syncthing 앱 설치와 PC 연결, 폴더 2개 공유, 짧은 통화로 확인을 합니다.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
