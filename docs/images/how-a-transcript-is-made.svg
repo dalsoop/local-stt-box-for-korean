@@ -9,8 +9,10 @@
   <rect width="1200" height="470" fill="#F5F8FC"/>
   <text x="60" y="96" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">1. 받아쓰기</text>
   <text x="60" y="122" font-size="14" font-weight="400" fill="#55657F" text-anchor="start">단어마다 말한 시각이 붙습니다</text>
+  <text x="60" y="146" font-size="13.5" font-weight="600" fill="#050C20" text-anchor="start">Cohere Transcribe 2.0</text>
   <text x="60" y="214" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">2. 화자 구분</text>
   <text x="60" y="240" font-size="14" font-weight="400" fill="#55657F" text-anchor="start">누가 언제 말했는지 나눕니다</text>
+  <text x="60" y="264" font-size="13.5" font-weight="600" fill="#050C20" text-anchor="start">NVIDIA Nemotron 3 Diarization</text>
   <text x="60" y="366" font-size="19" font-weight="700" fill="#050C20" text-anchor="start">3. 합치기</text>
   <text x="60" y="392" font-size="14" font-weight="400" fill="#55657F" text-anchor="start">단어를 그 시각의 화자에게 붙입니다</text>
   <rect x="392" y="76" width="88" height="38" rx="8" fill="#FFFFFF" stroke="#D3DCE9" stroke-width="1.5"/>
