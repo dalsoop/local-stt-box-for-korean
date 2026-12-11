@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-labelledby="t d" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif">
-  <title id="t">전화를 끊으면, 폰에 대화록이 생깁니다</title>
+  <title id="t">통화 녹음을 대화록으로 자동 변환합니다</title>
   <desc id="d">갤럭시 폰이 통화를 녹음하면 Syncthing이 녹음을 내 컴퓨터로 옮기고, 컴퓨터가 받아쓰고 화자를 나눈 대화록을 Syncthing이 다시 폰으로 돌려보냅니다.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
@@ -8,8 +8,8 @@
   </defs>
   <rect width="1200" height="520" fill="#F5F8FC"/>
 
-  <text x="60" y="76" font-size="34" font-weight="700" fill="#050C20">전화를 끊으면, 폰에 대화록이 생깁니다</text>
-  <text x="60" y="112" font-size="17" fill="#55657F">녹음은 내 컴퓨터 안에서 글로 바뀝니다. 외부 서버로 보내지 않습니다.</text>
+  <text x="60" y="76" font-size="34" font-weight="700" fill="#050C20">통화 녹음을 대화록으로 자동 변환합니다</text>
+  <text x="60" y="112" font-size="17" fill="#55657F">받아쓰기는 내 컴퓨터에서 처리하며, 녹음을 외부 서버로 보내지 않습니다.</text>
   <line x1="60" y1="140" x2="1140" y2="140" stroke="#D3DCE9" stroke-width="1"/>
 
   <!-- 1. 폰: 통화 녹음 -->
@@ -63,9 +63,9 @@
   <g text-anchor="middle">
     <text x="210" y="440" font-size="17" font-weight="700" fill="#050C20">1. 통화가 녹음됩니다</text>
     <text x="210" y="466" font-size="13.5" fill="#55657F">갤럭시의 통화 자동 녹음</text>
-    <text x="600" y="440" font-size="17" font-weight="700" fill="#050C20">2. 내 컴퓨터가 글로 바꿉니다</text>
+    <text x="600" y="440" font-size="17" font-weight="700" fill="#050C20">2. 내 컴퓨터가 받아씁니다</text>
     <text x="600" y="466" font-size="13.5" fill="#55657F">NVIDIA 그래픽카드가 달린 Linux PC 한 대</text>
-    <text x="990" y="440" font-size="17" font-weight="700" fill="#050C20">3. 폰에서 대화록을 엽니다</text>
-    <text x="990" y="466" font-size="13.5" fill="#55657F">누가 언제 무슨 말을 했는지</text>
+    <text x="990" y="440" font-size="17" font-weight="700" fill="#050C20">3. 폰에서 대화록을 확인합니다</text>
+    <text x="990" y="466" font-size="13.5" fill="#55657F">화자와 시각이 표시된 텍스트 파일</text>
   </g>
 </svg>
