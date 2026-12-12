@@ -179,5 +179,8 @@ local-stt-box status — 지금 상태
 - [AGENT_SETUP.md](AGENT_SETUP.md): 에이전트가 읽고 따라 하는 설치 순서
 - [직접 설치 가이드](docs/galaxy-guide.md): 사람이 직접 따라 하는 설치 순서
 - [명령, 설정, 제한 사항](docs/reference.md): `local-stt-box` 명령, 서버 설정, 자세한 제한 사항
+- [워처 설명서 (영문)](crates/recording-transcriber/README.md): 녹음 폴더를 지켜보고 대화록을 쓰는 워처 `recording-transcriber` 의 명령, 설정, 서버 규약, 저장 위치
+
+이 저장소의 원본은 [GitHub](https://github.com/dalsoop/local-stt-box-for-korean)에 있습니다. 다른 곳에 있는 사본은 이 원본의 미러입니다.
 
 기여자: **윤정한**, **대송**, **서라율** · 이 저장소의 코드 라이선스: [MIT](LICENSE) (모델은 위 표의 각 라이선스를 따릅니다)
