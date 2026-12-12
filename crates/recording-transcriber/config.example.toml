@@ -1,0 +1,80 @@
+# recording-transcriber configuration. Every value below the "Tunables" line
+# shows its default and may be left out; the values above it are required.
+# The paths and the port are examples.
+
+# The mirrors of the phones' recording folders, one list per kind and one
+# folder per sending phone folder (a second phone that makes voice
+# recordings is a second entry in voice_mirrors, never a second sender into
+# the same folder). Read only: the watcher never writes, renames or deletes
+# anything inside them. Each kind needs at least one mirror, and no mirror
+# may be, contain or lie inside another one. All mirrors of a kind feed the
+# same notes folder; the same content in two mirrors gives one note.
+call_mirrors = ["/srv/recordings/mirror/call"]
+voice_mirrors = ["/srv/recordings/mirror/voice"]
+# The single form of versions before 0.4.0 is still read: call_mirror = "..."
+# and voice_mirror = "..." each name one mirror, which counts as the first
+# of its kind when the list is given too.
+
+# Where the watcher writes: the permanent audio copies, the notes
+# (folders 통화 and 음성녹음) and the index database.
+archive_dir = "/srv/recordings/archive"
+# false = no audio copy is made any more (for a source that keeps the recordings for good). Copies made earlier
+# stay, and a recording handled again still names its earlier copy in the index.
+archive_copies = true
+notes_dir = "/srv/recordings/notes"
+index_path = "/srv/recordings/index/index.sqlite"
+
+# Recordings with a recorded time before this moment are ignored (RFC 3339,
+# quoted). Without this line every recording is handled (0.10.0; until then an absent line meant "handle nothing").
+# baseline_cutoff = "2026-12-02T12:00:00+09:00"
+
+# The local speech-to-text server (speaches) and the model it runs.
+server_url = "http://127.0.0.1:9010"
+model = "deepdml/faster-whisper-large-v3-turbo-ct2"
+
+# Word list sent as hotwords: UTF-8, one term per line (a term may contain
+# spaces), blank lines and lines starting with # ignored. It is read for every
+# transcription; a missing or empty file means no hotwords.
+hotwords_file = "/etc/recordings/hotwords.txt"
+
+# ---- Tunables (defaults) ----
+
+# A file counts as finished when size and modification time have not changed
+# for this long; the mirrors are looked at every scan_secs.
+stable_secs = 30
+scan_secs = 10
+
+# Waits between attempts after a temporary failure, in minutes; the last value
+# repeats without end.
+retry_minutes = [1, 5, 15, 60]
+# Longest wait for one answer of the server.
+request_timeout_secs = 1800
+
+# A segment is dropped when its average log probability is below the first
+# value, or when less than the second share of its letters and digits is Hangul.
+min_avg_logprob = -1.0
+min_hangul_ratio = 0.3
+
+# A new paragraph starts when the current one covers this many seconds, or
+# when the gap to the next segment is at least this long.
+paragraph_max_secs = 60.0
+paragraph_gap_secs = 2.0
+
+# The speakers of a call are separated by the server (one request per recording). This section only names the
+# speaker embedding model (a sherpa-onnx model file) that finds the owner's voice among those speakers; it is
+# needed only with [owner] voiceprint (a build with the cargo feature `owner-voice`, which the
+# `recording-transcriber` binary has by default; a build without it refuses a configured voiceprint).
+[diarization]
+embedding_model = "/srv/recordings/models/speaker-embedding.onnx"
+threads = 4
+
+# Naming the owner's lines in calls (0.7.0). Without `voiceprint`, or while the file does not exist, calls keep their
+# numbered speakers. `recording-transcriber enroll <config>` learns the voiceprint from the calls in the call mirrors
+# and writes it there; it needs diarization.embedding_model. The file is the owner's biometric data: keep it next to
+# the index, never inside notes_dir or a mirror.
+[owner]
+# voiceprint = "/srv/recordings/index/owner-voiceprint.toml"
+label = "나"
+other_label = "상대"
+min_similarity = 0.6
+min_margin = 0.2

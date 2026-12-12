@@ -1,0 +1,38 @@
+[package]
+name = "recording-transcriber"
+version = "0.10.1"
+edition = "2021"
+# std::fs::File::lock (the lock shared by the service and the operator command).
+rust-version = "1.89"
+description = "Turns phone call and voice recordings into Korean text notes through a local speech-to-text server"
+publish = false
+
+[lib]
+name = "recording_transcriber"
+path = "src/lib.rs"
+
+[[bin]]
+name = "recording-transcriber"
+path = "src/main.rs"
+
+[features]
+default = ["owner-voice"]
+# Naming the owner's lines in calls: the `enroll` subcommand, the voiceprint
+# and the decoder that feeds the voice embedding. Without it a configured
+# `[owner] voiceprint` is refused and calls keep their numbered speakers.
+owner-voice = ["dep:sherpa-onnx", "dep:symphonia"]
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+# Plain HTTP to the loopback speech-to-text server only: no TLS stack.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "multipart", "json"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+# The owner's voice embedding (feature `owner-voice`). The build script downloads
+# the matching prebuilt static libraries from the sherpa-onnx GitHub release.
+sherpa-onnx = { version = "=2.0.3", optional = true }
+# Decodes recordings to PCM for the voice embedding (no ffmpeg on the host).
+symphonia = { version = "0.5", features = ["aac", "isomp4", "mp3"], optional = true }
+toml = "0.8"
