@@ -11,7 +11,7 @@ use common::FakeServer;
 
 fn bin() -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_local-stt-box"));
-    for name in ["LOCAL_STT_BOX_ROOT", "STT_SERVER_URL", "STT_INCOMING_DIR", "STT_NOTES_DIR", "STT_STATE_FILE", "STT_POLL_SECS"] {
+    for name in ["LOCAL_STT_BOX_ROOT", "STT_SERVER_URL", "STT_INCOMING_DIR", "STT_NOTES_DIR", "STT_POLL_SECS"] {
         command.env_remove(name);
     }
     command
@@ -36,15 +36,23 @@ fn help_lists_the_subcommands() {
         assert!(help.contains(name), "{name} 이 도움말에 없습니다:\n{help}");
     }
     let watch_help = text(&bin().args(["watch", "--help"]).output().unwrap());
-    for flag in ["--skip-existing", "--once", "--settle-secs", "--poll-secs", "--timeout"] {
+    for flag in ["--skip-existing", "--once", "--settle-secs", "--poll-secs", "--timeout", "--server-url", "--incoming", "--notes"] {
         assert!(watch_help.contains(flag), "{flag}");
     }
     assert!(watch_help.contains("[default: 10]") && watch_help.contains("[default: 5]"));
-    assert!(watch_help.contains("[default: 600]"));
+    assert!(watch_help.contains("[default: 1800]"));
+    // 처리 기록은 늘 <저장소>/state 에 둡니다. 예전의 seen.json 경로 옵션은 없습니다.
+    assert!(!watch_help.contains("--state-file"));
+}
+
+/// `dir` 아래 `notes/통화/` 의 대화록 내용.
+fn call_notes(dir: &Path) -> Vec<String> {
+    let Ok(entries) = fs::read_dir(dir.join("notes/통화")) else { return Vec::new() };
+    entries.map(|e| fs::read_to_string(e.unwrap().path()).unwrap()).collect()
 }
 
 #[test]
-fn watch_once_writes_a_note_using_folders_under_root() {
+fn watch_once_writes_a_note_using_folders_under_root_and_status_reads_it() {
     let tmp = tempfile::tempdir().unwrap();
     let dir = tmp.path();
     fs::create_dir(dir.join("incoming")).unwrap();
@@ -54,18 +62,30 @@ fn watch_once_writes_a_note_using_folders_under_root() {
     let output = bin()
         .current_dir(dir)
         .args(["--root", dir.to_str().unwrap()])
-        .args(["watch", "--once", "--server-url", &server.url])
+        .args(["watch", "--once", "--settle-secs", "0", "--server-url", &server.url])
         .output()
         .unwrap();
     assert!(output.status.success(), "{}", text(&output));
-    assert!(text(&output).contains("대화록을 썼습니다"));
-    let md = fs::read_to_string(dir.join("notes/통화 녹음 홍길동.md")).unwrap();
-    assert!(md.contains("[00:02] 화자 2: 네 안녕하세요"));
-    assert!(dir.join("state/seen.json").is_file());
-    assert_eq!(
-        server.paths(),
-        ["/v1/audio/speech/timestamps", "/v1/audio/transcriptions", "/v1/audio/diarize"]
-    );
+    assert!(text(&output).contains("대화록 1개를 썼습니다"), "{}", text(&output));
+    let notes = call_notes(dir);
+    assert_eq!(notes.len(), 1);
+    assert!(notes[0].starts_with("---\nsource: 통화 녹음 홍길동.m4a\nkind: call\n"), "{}", notes[0]);
+    assert!(notes[0].contains("[00:02] 화자 2: 네 안녕하세요"), "{}", notes[0]);
+    assert!(dir.join("state/index.sqlite").is_file());
+    assert!(!dir.join("state/seen.json").exists());
+    assert_eq!(server.paths(), ["/v1/audio/transcriptions"]);
+
+    let output = bin()
+        .current_dir(dir)
+        .args(["--root", dir.to_str().unwrap()])
+        .args(["status", "--server-url", &server.url])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{}", text(&output));
+    let report = text(&output);
+    assert!(report.contains("받아쓰기 서버  준비됨"), "{report}");
+    assert!(report.contains("       1  대화록을 썼습니다\n"), "{report}");
+    assert!(report.contains("밀린 녹음이 없습니다."), "{report}");
 }
 
 #[test]
@@ -83,9 +103,19 @@ fn watch_skip_existing_once_marks_and_exits_without_a_server() {
         .unwrap();
     assert!(output.status.success(), "{}", text(&output));
     assert!(text(&output).contains("1개를 건너뛰기로"));
-    let state = fs::read_to_string(dir.join("state/seen.json")).unwrap();
-    assert!(state.contains("\"old.m4a\"") && state.contains("\"skipped\""));
-    assert!(!dir.join("notes").exists());
+    assert!(call_notes(dir).is_empty());
+
+    // 서버가 꺼져 있으므로 1 로 끝나지만, 건너뛴 녹음은 밀린 것으로 세지 않습니다.
+    let output = bin()
+        .current_dir(dir)
+        .args(["--root", dir.to_str().unwrap()])
+        .args(["status", "--server-url", "http://127.0.0.1:9"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1), "{}", text(&output));
+    let report = text(&output);
+    assert!(report.contains("       1  예전 녹음이라 건너뛰었습니다"), "{report}");
+    assert!(report.contains("밀린 녹음이 없습니다."), "{report}");
 }
 
 #[test]

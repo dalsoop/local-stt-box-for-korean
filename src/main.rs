@@ -40,7 +40,7 @@ enum Cmd {
     },
     /// 받아쓰기·화자 구분 서버를 띄웁니다 (NVIDIA 그래픽카드 사용)
     Serve,
-    /// incoming/ 을 지켜보다가 새 녹음이 들어오면 notes/ 에 대화록을 씁니다
+    /// incoming/ 을 지켜보다가 새 녹음이 들어오면 notes/ 아래에 대화록을 씁니다
     Watch(WatchArgs),
     /// 녹음과 대화록이 얼마나 쌓였고 밀린 것이 있는지 보여 줍니다
     Status(StatusArgs),
@@ -57,27 +57,24 @@ struct StatusArgs {
     /// 대화록을 쓰는 폴더 [기본: <저장소>/notes]
     #[arg(long, env = "STT_NOTES_DIR", value_name = "폴더")]
     notes: Option<PathBuf>,
-    /// 처리 기록 파일 [기본: <저장소>/state/seen.json]
-    #[arg(long, env = "STT_STATE_FILE", value_name = "파일")]
-    state_file: Option<PathBuf>,
 }
 
 #[derive(Args)]
 struct WatchArgs {
-    /// 지금 있는 녹음은 처리하지 않고 "이미 본 것"으로만 적습니다
+    /// 지금 있는 녹음은 처리하지 않고 "이미 처리한 것"으로만 적습니다
     #[arg(long)]
     skip_existing: bool,
-    /// 한 번만 훑고 끝냅니다
+    /// 한 번만 훑고 끝냅니다 (파일이 다 들어왔는지 보느라 --settle-secs 만큼 기다립니다)
     #[arg(long)]
     once: bool,
-    /// 수정된 지 이 시간(초)이 안 된 파일은 복사 중으로 보고 기다립니다
+    /// 크기와 수정 시각이 이 시간(초) 동안 그대로인 파일만 다 들어온 것으로 봅니다. 소수는 올림합니다
     #[arg(long, default_value_t = 10.0, value_name = "초")]
     settle_secs: f64,
-    /// 폴더를 다시 훑는 간격(초)
+    /// 폴더를 다시 훑는 간격(초). 소수는 올림합니다
     #[arg(long, env = "STT_POLL_SECS", default_value_t = 5.0, value_name = "초")]
     poll_secs: f64,
-    /// 서버 요청 하나를 기다리는 최대 시간(초)
-    #[arg(long, default_value_t = 600.0, value_name = "초")]
+    /// 서버 요청 하나(녹음 하나의 화자 구분과 받아쓰기)를 기다리는 최대 시간(초)
+    #[arg(long, default_value_t = 1800.0, value_name = "초")]
     timeout: f64,
     /// 받아쓰기 서버 주소
     #[arg(long, env = "STT_SERVER_URL", default_value = DEFAULT_SERVER_URL)]
@@ -88,9 +85,6 @@ struct WatchArgs {
     /// 대화록을 쓸 폴더 [기본: <저장소>/notes]
     #[arg(long, env = "STT_NOTES_DIR", value_name = "폴더")]
     notes: Option<PathBuf>,
-    /// 처리 기록 파일 [기본: <저장소>/state/seen.json]
-    #[arg(long, env = "STT_STATE_FILE", value_name = "파일")]
-    state_file: Option<PathBuf>,
 }
 
 fn seconds(value: f64, name: &str) -> Result<Duration> {
@@ -146,20 +140,17 @@ fn main_inner() -> Result<ExitCode> {
                 Some(root) => root,
                 None => env::current_dir().context("지금 폴더를 알 수 없습니다")?,
             };
-            let cfg = watch::Config {
+            let opts = watch::Options {
                 incoming: args.incoming.unwrap_or_else(|| base.join("incoming")),
                 notes: args.notes.unwrap_or_else(|| base.join("notes")),
-                state_file: args.state_file.unwrap_or_else(|| base.join("state/seen.json")),
+                state_dir: base.join("state"),
                 server_url: args.server_url,
                 settle: seconds(args.settle_secs, "settle-secs")?,
+                poll: seconds(args.poll_secs, "poll-secs")?,
                 timeout: seconds(args.timeout, "timeout")?,
             };
-            let opts = watch::RunOptions {
-                skip_existing: args.skip_existing,
-                once: args.once,
-                poll: seconds(args.poll_secs, "poll-secs")?,
-            };
-            watch::run(&cfg, &opts)?;
+            let run = watch::RunOptions { skip_existing: args.skip_existing, once: args.once };
+            watch::run(&opts, &run)?;
             Ok(ExitCode::SUCCESS)
         }
         Cmd::Status(args) => {
@@ -167,15 +158,17 @@ fn main_inner() -> Result<ExitCode> {
                 Some(root) => root,
                 None => env::current_dir().context("지금 폴더를 알 수 없습니다")?,
             };
-            let cfg = watch::Config {
+            let opts = watch::Options {
                 incoming: args.incoming.unwrap_or_else(|| base.join("incoming")),
                 notes: args.notes.unwrap_or_else(|| base.join("notes")),
-                state_file: args.state_file.unwrap_or_else(|| base.join("state/seen.json")),
+                state_dir: base.join("state"),
                 server_url: args.server_url,
+                // 읽기만 하는 명령이라 쓰이지 않는 값입니다.
                 settle: Duration::ZERO,
-                timeout: Duration::from_secs(5),
+                poll: Duration::ZERO,
+                timeout: Duration::ZERO,
             };
-            let (text, clean) = status::report(&cfg)?;
+            let (text, clean) = status::report(&opts)?;
             print!("{text}");
             // 밀렸거나 포기한 녹음이 있거나 서버가 준비되지 않았으면 1 로 끝납니다.
             Ok(if clean { ExitCode::SUCCESS } else { ExitCode::FAILURE })

@@ -1,6 +1,7 @@
 //! 테스트용 가짜 받아쓰기 서버. 그래픽카드나 모델 없이 돕니다.
 //!
-//! 파일 내용에 `SILENT` 가 있으면 말소리 없음, `BROKEN` 이면 415, `FLAKY` 면 500 을 돌려줍니다.
+//! `/v1/audio/transcriptions` 만 답합니다. 파일 내용에 `SILENT` 가 있으면 말소리 없음(화자 구간 없음),
+//! `BROKEN` 이면 415, `FLAKY` 면 500 을 돌려줍니다. 그 밖에는 단어와 화자 구간을 함께 돌려줍니다.
 
 #![allow(dead_code)]
 
@@ -27,35 +28,40 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
 }
 
 fn answer(path: &str, body: &[u8]) -> (u16, String) {
+    if path != "/v1/audio/transcriptions" {
+        return (404, "{}".into());
+    }
     if contains(body, b"BROKEN") {
         return (415, r#"{"detail":"unsupported audio"}"#.into());
     }
     if contains(body, b"FLAKY") {
         return (500, r#"{"detail":"diarization failed"}"#.into());
     }
-    let silent = contains(body, b"SILENT");
-    match path {
-        "/v1/audio/speech/timestamps" if silent => (200, "[]".into()),
-        "/v1/audio/speech/timestamps" => (200, r#"[{"start":0.0,"end":4.0}]"#.into()),
-        "/v1/audio/diarize" => (
-            200,
-            r#"[{"start":0.0,"end":2.0,"speaker":0},{"start":2.0,"end":4.0,"speaker":1}]"#.into(),
-        ),
-        "/v1/audio/transcriptions" => {
-            if !contains(body, b"name=\"language\"\r\n\r\nko\r\n") {
-                return (422, r#"{"detail":"language=ko 가 없습니다"}"#.into());
-            }
-            (
-                200,
-                r#"{"duration":4.0,"segments":[],"words":[
-                    {"start":0.2,"end":0.9,"word":" 여보세요"},
-                    {"start":2.1,"end":2.6,"word":" 네"},
-                    {"start":2.7,"end":3.5,"word":" 안녕하세요"}]}"#
-                    .into(),
-            )
+    // 워처는 녹음 하나를 요청 한 번으로 보냅니다: 한국어, 화자 구간도 함께.
+    for field in ["name=\"language\"\r\n\r\nko\r\n", "name=\"speakers\"\r\n\r\ntrue\r\n"] {
+        if !contains(body, field.as_bytes()) {
+            return (422, r#"{"detail":"language=ko 또는 speakers=true 가 없습니다"}"#.into());
         }
-        _ => (404, "{}".into()),
     }
+    if contains(body, b"SILENT") {
+        // 화자 구간이 하나도 없으면 말소리가 없는 녹음입니다. 서버는 받아쓰지 않습니다.
+        return (200, r#"{"duration":3.0,"segments":[],"words":[],"engine":"fake-engine/1","speaker_turns":[]}"#.into());
+    }
+    (
+        200,
+        r#"{"duration":4.0,"engine":"fake-engine/1",
+            "segments":[
+                {"start":0.2,"end":0.9,"text":"여보세요","avg_logprob":0.0},
+                {"start":2.1,"end":3.5,"text":"네 안녕하세요","avg_logprob":0.0}],
+            "words":[
+                {"start":0.2,"end":0.9,"word":" 여보세요"},
+                {"start":2.1,"end":2.6,"word":" 네"},
+                {"start":2.7,"end":3.5,"word":" 안녕하세요"}],
+            "speaker_turns":[
+                {"start":0.0,"end":2.0,"speaker":0},
+                {"start":2.0,"end":4.0,"speaker":1}]}"#
+            .into(),
+    )
 }
 
 impl FakeServer {
