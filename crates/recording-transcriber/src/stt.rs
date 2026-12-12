@@ -1,4 +1,4 @@
-//! Client for the local speech-to-text server (speaches).
+//! Client for the local speech-to-text server.
 
 use std::path::Path;
 use std::time::Duration;

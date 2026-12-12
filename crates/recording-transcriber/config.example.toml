@@ -6,7 +6,7 @@
 # folder per sending phone folder (a second phone that makes voice
 # recordings is a second entry in voice_mirrors, never a second sender into
 # the same folder). Read only: the watcher never writes, renames or deletes
-# anything inside them. Each kind needs at least one mirror, and no mirror
+# anything inside them. Each kind needs at least one mirror unless a recording tree is configured, and no mirror
 # may be, contain or lie inside another one. All mirrors of a kind feed the
 # same notes folder; the same content in two mirrors gives one note.
 call_mirrors = ["/srv/recordings/mirror/call"]
@@ -28,7 +28,7 @@ index_path = "/srv/recordings/index/index.sqlite"
 # quoted). Without this line every recording is handled (0.10.0; until then an absent line meant "handle nothing").
 # baseline_cutoff = "2026-12-02T12:00:00+09:00"
 
-# The local speech-to-text server (speaches) and the model it runs.
+# The local speech-to-text server and the model name sent to it.
 server_url = "http://127.0.0.1:9010"
 model = "deepdml/faster-whisper-large-v3-turbo-ct2"
 
