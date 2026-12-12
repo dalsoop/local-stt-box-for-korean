@@ -425,8 +425,8 @@ mod tests {
         assert!(text.contains("\ncounterpart_number: \"01012345678\"\nwatcher: "), "{text}");
         assert!(!text.contains("engine:"));
         assert!(!text.contains("device:"));
-        let from_tree = Note { source: "통화 홍길동_261210_155543.m4a", kind: "call", recorded_at: when, duration_secs: None, sha256: "abc", status: "done", engine: Some("e/r1"), device: Some("261204_S25plus"), owner_identified: false, body: &body }.render();
-        assert!(from_tree.contains("\ncounterpart: 홍길동\ndevice: 261204_S25plus\nengine: e/r1\n"), "{from_tree}");
+        let from_tree = Note { source: "통화 홍길동_261210_155543.m4a", kind: "call", recorded_at: when, duration_secs: None, sha256: "abc", status: "done", engine: Some("e/r1"), device: Some("phone-a"), owner_identified: false, body: &body }.render();
+        assert!(from_tree.contains("\ncounterpart: 홍길동\ndevice: phone-a\nengine: e/r1\n"), "{from_tree}");
         // A voice memo names nobody.
         assert!(!note("음성 261202_191324.m4a", "voice", None).contains("counterpart"));
     }

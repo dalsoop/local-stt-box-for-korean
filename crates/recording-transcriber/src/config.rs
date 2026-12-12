@@ -490,9 +490,9 @@ hotwords_file = "/tmp/rt-test/hotwords.txt"
     #[test]
     fn a_tree_gives_each_folder_its_kind_and_its_device() {
         assert!(tree_kind(Path::new("")) == Kind::Call);
-        assert!(tree_kind(Path::new("261204_S25plus/Call")) == Kind::Call);
-        assert!(tree_kind(Path::new("261204_S25plus/Voice Recorder")) == Kind::Voice);
-        assert!(tree_kind(Path::new("250408_폴드6/폰_동기화/Recordings/Voice Recorder")) == Kind::Voice);
+        assert!(tree_kind(Path::new("phone-a/Call")) == Kind::Call);
+        assert!(tree_kind(Path::new("phone-a/Voice Recorder")) == Kind::Voice);
+        assert!(tree_kind(Path::new("phone-b/sync/Recordings/Voice Recorder")) == Kind::Voice);
         assert!(tree_kind(Path::new("기기/음성 녹음")) == Kind::Voice);
         // The device's own name decides nothing.
         assert!(tree_kind(Path::new("VoicePhone/Call")) == Kind::Call);
