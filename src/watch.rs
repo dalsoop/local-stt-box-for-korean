@@ -80,8 +80,6 @@ pub fn check_layout(opts: &Options) -> Result<()> {
 #[derive(Serialize)]
 struct Generated<'a> {
     recording_trees: [&'a str; 1],
-    archive_dir: &'a str,
-    archive_copies: bool,
     notes_dir: &'a str,
     index_path: &'a str,
     server_url: &'a str,
@@ -102,20 +100,14 @@ fn whole_secs(duration: Duration) -> u64 {
 }
 
 /// 이 저장소의 폴더를 라이브러리의 설정으로 바꿉니다. 아무것도 만들거나 쓰지 않습니다.
-///
-/// 녹음은 `incoming/` 에 그대로 두므로 따로 복사해 두지 않고(`archive_copies = false`),
-/// 시각으로 거르지 않고 모든 녹음을 처리합니다(`baseline_cutoff` 없음).
 pub fn library_config(opts: &Options) -> Result<watcher::Config> {
     check_layout(opts)?;
     let incoming = resolve(&opts.incoming);
     let notes = resolve(&opts.notes);
     let state = resolve(&opts.state_dir);
-    let (index, archive, hotwords) =
-        (state.join("index.sqlite"), state.join("archive"), state.join("hotwords.txt"));
+    let (index, hotwords) = (state.join("index.sqlite"), state.join("hotwords.txt"));
     let generated = Generated {
         recording_trees: [text(&incoming)?],
-        archive_dir: text(&archive)?,
-        archive_copies: false,
         notes_dir: text(&notes)?,
         index_path: text(&index)?,
         server_url: &opts.server_url,

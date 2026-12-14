@@ -1,6 +1,6 @@
 [package]
 name = "recording-transcriber"
-version = "0.10.2"
+version = "0.11.0"
 edition = "2021"
 # std::fs::File::lock (the lock shared by the service and the operator command).
 rust-version = "1.89"

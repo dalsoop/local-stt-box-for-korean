@@ -130,7 +130,6 @@ mod tests {
             error: 0,
             errors: Vec::new(),
             mirrors: 1,
-            cutoff: false,
             waiting: 0,
             unreadable: 0,
             waiting_oldest_secs: 0,

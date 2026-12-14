@@ -15,18 +15,10 @@ voice_mirrors = ["/srv/recordings/mirror/voice"]
 # and voice_mirror = "..." each name one mirror, which counts as the first
 # of its kind when the list is given too.
 
-# Where the watcher writes: the permanent audio copies, the notes
-# (folders 통화 and 음성녹음) and the index database.
-archive_dir = "/srv/recordings/archive"
-# false = no audio copy is made any more (for a source that keeps the recordings for good). Copies made earlier
-# stay, and a recording handled again still names its earlier copy in the index.
-archive_copies = true
+# Where the watcher writes: the notes (folders 통화 and 음성녹음) and the
+# index database.
 notes_dir = "/srv/recordings/notes"
 index_path = "/srv/recordings/index/index.sqlite"
-
-# Recordings with a recorded time before this moment are ignored (RFC 3339,
-# quoted). Without this line every recording is handled (0.10.0; until then an absent line meant "handle nothing").
-# baseline_cutoff = "2026-12-02T12:00:00+09:00"
 
 # The local speech-to-text server and the model name sent to it.
 server_url = "http://127.0.0.1:9010"

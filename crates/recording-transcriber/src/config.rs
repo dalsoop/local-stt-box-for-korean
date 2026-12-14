@@ -2,7 +2,6 @@ use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
-use chrono::{DateTime, FixedOffset};
 use serde::Deserialize;
 
 /// The kind of a recording, decided only by the mirror it came from (spec 3).
@@ -34,10 +33,6 @@ impl Kind {
             Kind::Voice => "음성녹음",
         }
     }
-}
-
-fn yes() -> bool {
-    true
 }
 
 /// One folder recordings are read from: a mirror, or one folder of a tree.
@@ -113,18 +108,8 @@ pub struct Config {
     /// needs no mirror of its own.
     #[serde(default)]
     recording_trees: Vec<PathBuf>,
-    pub archive_dir: PathBuf,
-    /// Whether each recording is copied into `archive_dir` before its note
-    /// is written. Off where the place the recordings come from already
-    /// keeps them for good: then nothing more is copied, and the copies
-    /// already there stay.
-    #[serde(default = "yes")]
-    pub archive_copies: bool,
     pub notes_dir: PathBuf,
     pub index_path: PathBuf,
-    /// Recordings before this moment are ignored. Unset (0.10.0): every
-    /// recording is handled; what was handled is decided by content alone.
-    pub baseline_cutoff: Option<DateTime<FixedOffset>>,
 
     pub server_url: String,
     pub model: String,
@@ -298,7 +283,7 @@ impl Config {
             .iter_mut()
             .chain(self.voice_mirrors.iter_mut())
             .chain(self.recording_trees.iter_mut())
-            .chain([&mut self.archive_dir, &mut self.notes_dir, &mut self.index_path])
+            .chain([&mut self.notes_dir, &mut self.index_path])
             .chain(self.owner.voiceprint.iter_mut())
         {
             *path = normalize(path)?;
@@ -325,7 +310,6 @@ impl Config {
             }
         }
         let mut write_roots = vec![
-            ("archive_dir", self.archive_dir.as_path()),
             ("notes_dir", self.notes_dir.as_path()),
             ("the folder of index_path", self.state_dir()),
         ];
@@ -435,7 +419,6 @@ mod tests {
             r#"
 call_mirror = "/tmp/rt-test/call"
 voice_mirror = "/tmp/rt-test/voice"
-archive_dir = "/tmp/rt-test/archive"
 notes_dir = "/tmp/rt-test/notes"
 index_path = "/tmp/rt-test/index/index.sqlite"
 server_url = "http://127.0.0.1:9010"
@@ -458,6 +441,18 @@ hotwords_file = "/tmp/rt-test/hotwords.txt"
         // Removed in 0.10.0: a configuration that still names them is refused, not silently ignored.
         for old in ["use_server = true", "segmentation_model = \"/models/seg.onnx\"", "min_duration_on = 0.3"] {
             assert!(parse_and_check(old).is_err(), "{old}");
+        }
+    }
+
+    #[test]
+    fn the_archive_and_the_cutoff_settings_are_gone() {
+        let text = "call_mirror = \"/tmp/rt-test/call\"\nvoice_mirror = \"/tmp/rt-test/voice\"\nnotes_dir = \"/tmp/rt-test/notes\"\nindex_path = \"/tmp/rt-test/index/index.sqlite\"\nserver_url = \"http://127.0.0.1:9010\"\nmodel = \"m\"\nhotwords_file = \"/tmp/rt-test/hot.txt\"\n";
+        Config::parse(text).expect("the configuration without them");
+        // Removed in 0.11.0: a configuration that still names one of them is refused, not silently ignored.
+        for (key, value) in [("archive_dir", "\"/tmp/rt-test/archive\""), ("archive_copies", "false"), ("baseline_cutoff", "\"2026-12-02T12:00:00+09:00\"")] {
+            let refused = Config::parse(&format!("{key} = {value}\n{text}"));
+            let message = format!("{:#}", refused.err().expect(key));
+            assert!(message.contains(&format!("unknown field `{key}`")), "{message}");
         }
     }
 
@@ -504,16 +499,13 @@ hotwords_file = "/tmp/rt-test/hotwords.txt"
             std::fs::create_dir_all(root.join(sub)).unwrap();
         }
         let text = format!(
-            "recording_trees = [\"{0}/all\"]\narchive_dir = \"{0}/archive\"\nnotes_dir = \"{0}/notes\"\nindex_path = \"{0}/index/index.sqlite\"\nserver_url = \"http://127.0.0.1:9010\"\nmodel = \"m\"\nhotwords_file = \"{0}/hot.txt\"\n",
+            "recording_trees = [\"{0}/all\"]\nnotes_dir = \"{0}/notes\"\nindex_path = \"{0}/index/index.sqlite\"\nserver_url = \"http://127.0.0.1:9010\"\nmodel = \"m\"\nhotwords_file = \"{0}/hot.txt\"\n",
             root.display()
         );
         // No mirror of either kind is needed when a tree is there.
         let mut cfg: Config = toml::from_str(&text).unwrap();
         cfg.check().expect("a tree alone");
         assert_eq!(cfg.root_count(), 1);
-        assert!(cfg.archive_copies, "copies are made unless switched off");
-        let off: Config = toml::from_str(&format!("archive_copies = false\n{text}")).unwrap();
-        assert!(!off.archive_copies);
         let real = normalize(&root.join("all")).unwrap();
         let list = |cfg: &Config, kind| -> Vec<(String, Option<String>)> {
             let sources = cfg.sources(kind).unwrap();

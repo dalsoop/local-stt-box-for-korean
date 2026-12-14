@@ -27,7 +27,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
 use anyhow::{bail, Context, Result};
-use chrono::{DateTime, Datelike, Local};
+use chrono::{DateTime, Local};
 use sha2::{Digest, Sha256};
 
 pub use config::Config;
@@ -69,7 +69,6 @@ struct Handled {
     status: &'static str,
     duration_secs: Option<f64>,
     note_path: String,
-    archive_path: String,
 }
 
 fn open<'a>(cfg: &'a Config) -> Result<App<'a>> {
@@ -109,7 +108,6 @@ struct Tracked {
 /// passes, and the open index.
 pub struct Watcher<'a> {
     app: App<'a>,
-    cutoff: SystemTime,
     tracked: HashMap<PathBuf, Tracked>,
     /// Mirror entries whose first sight is known to be in the index.
     noted: HashSet<(Kind, String)>,
@@ -118,9 +116,7 @@ pub struct Watcher<'a> {
 impl<'a> Watcher<'a> {
     pub fn open(cfg: &'a Config) -> Result<Watcher<'a>> {
         let app = open(cfg)?;
-        // Without a cutoff every recording is handled: what was handled is known by content.
-        let cutoff: SystemTime = cfg.baseline_cutoff.map_or(SystemTime::UNIX_EPOCH, Into::into);
-        Ok(Watcher { app, cutoff, tracked: HashMap::new(), noted: HashSet::new() })
+        Ok(Watcher { app, tracked: HashMap::new(), noted: HashSet::new() })
     }
 
     /// One pass over every mirror of every kind. A file is handled once it
@@ -129,7 +125,7 @@ impl<'a> Watcher<'a> {
     pub fn pass(&mut self) {
         let pass = Instant::now();
         for kind in Kind::ALL {
-            scan(&self.app, kind, self.cutoff, &mut self.tracked, &mut self.noted);
+            scan(&self.app, kind, &mut self.tracked, &mut self.noted);
         }
         // Forget files that are no longer in a mirror.
         self.tracked.retain(|_, t| t.seen >= pass);
@@ -139,10 +135,7 @@ impl<'a> Watcher<'a> {
 /// Runs until the process is stopped: a pass every `scan_secs`.
 pub fn run(cfg: &Config) -> Result<std::convert::Infallible> {
     let mut watcher = Watcher::open(cfg)?;
-    match cfg.baseline_cutoff {
-        Some(cutoff) => println!("[start] baseline cutoff {cutoff}, server {}", cfg.server_url),
-        None => println!("[start] no baseline cutoff (every recording), server {}", cfg.server_url),
-    }
+    println!("[start] server {}", cfg.server_url);
     loop {
         watcher.pass();
         std::thread::sleep(Duration::from_secs(cfg.scan_secs));
@@ -156,7 +149,6 @@ pub fn run(cfg: &Config) -> Result<std::convert::Infallible> {
 fn scan(
     app: &App,
     kind: Kind,
-    cutoff: SystemTime,
     tracked: &mut HashMap<PathBuf, Tracked>,
     noted: &mut HashSet<(Kind, String)>,
 ) {
@@ -168,7 +160,7 @@ fn scan(
         Err(e) => eprintln!("[scan-failed] kind={} recording tree ({})", kind.as_str(), e.kind()),
     }
     for (i, source) in sources.iter().enumerate() {
-        if let Err(e) = scan_mirror(app, kind, source, cutoff, tracked, noted, &mut due) {
+        if let Err(e) = scan_mirror(app, kind, source, tracked, noted, &mut due) {
             eprintln!("[scan-failed] kind={} mirror={} {e:#}", kind.as_str(), i + 1);
         }
     }
@@ -199,7 +191,6 @@ fn scan_mirror(
     app: &App,
     kind: Kind,
     source: &Source,
-    cutoff: SystemTime,
     tracked: &mut HashMap<PathBuf, Tracked>,
     noted: &mut HashSet<(Kind, String)>,
     due: &mut Vec<(SystemTime, PathBuf, String, u64, Option<String>)>,
@@ -212,12 +203,11 @@ fn scan_mirror(
         let raw_name = entry.file_name();
         let meta = entry.metadata();
         // For monitoring only (see `note_first_sight`); no decision below depends on it.
-        note_first_sight(app, kind, mirror, &raw_name, meta.as_ref().ok(), cutoff, noted);
+        note_first_sight(app, kind, mirror, &raw_name, meta.as_ref().ok(), noted);
         let Ok(name) = raw_name.into_string() else { continue };
         let Ok(meta) = meta else { continue };
         let Ok(modified) = meta.modified() else { continue };
-        // Recordings before the baseline cutoff are ignored (R6).
-        if !meta.is_file() || !accepted(&name) || modified < cutoff {
+        if !meta.is_file() || !accepted(&name) {
             continue;
         }
         let now = Instant::now();
@@ -265,7 +255,7 @@ fn attempt(
 ) -> Result<bool> {
     // The file must still be the one the scan judged (a regular file of that
     // size and modification time): the sync tool may have replaced it since,
-    // and the cutoff and the stability window were decided for the old one.
+    // and the stability window was decided for the old one.
     // A changed file is left to the next pass, which starts its window again.
     let same = fs::symlink_metadata(path)
         .is_ok_and(|m| m.is_file() && m.len() == bytes && m.modified().is_ok_and(|t| t == modified));
@@ -333,7 +323,6 @@ pub fn mark_handled(cfg: &Config, mut select: impl FnMut(&Path, &fs::Metadata) -
                     next_attempt_at: None,
                     error_code: None,
                     note_path: None,
-                    archive_path: None,
                 };
                 app.index.put(&row).context("writing the index")?;
                 marked += 1;
@@ -345,7 +334,7 @@ pub fn mark_handled(cfg: &Config, mut select: impl FnMut(&Path, &fs::Metadata) -
 
 // ---------------------------------------------------------------- operator command
 
-/// Processes one named mirror file now, ignoring the baseline cutoff (spec 6.5).
+/// Processes one named mirror file now (spec 6.5).
 /// The name is looked for in every mirror of the kind. When it is in more
 /// than one, the mirror's number (its place among the kind's mirrors in the
 /// configuration, from 1) says which file is meant.
@@ -447,8 +436,7 @@ fn accepted_raw(name: &OsStr) -> bool {
 /// entry is known to have been in the mirror: its change time on the host
 /// (set when the sync tool put it there, so it also covers the time the
 /// watcher was not running) or, when that cannot be read or lies ahead, now.
-/// Entries before the cutoff and entries that are not recordings by name are
-/// left out. The row is never changed afterwards. Until the write is known to
+/// Entries that are not recordings by name are left out. The row is never changed afterwards. Until the write is known to
 /// have succeeded it is tried again on every pass, also after a restart. For
 /// monitoring only: nothing here changes what is processed, and a failure is
 /// logged without the error's text.
@@ -458,17 +446,14 @@ fn note_first_sight(
     mirror: &Path,
     name: &OsStr,
     meta: Option<&fs::Metadata>,
-    cutoff: SystemTime,
     noted: &mut HashSet<(Kind, String)>,
 ) {
     if !accepted_raw(name) {
         return;
     }
-    if let Some(meta) = meta {
-        // A readable entry that is no file, or is before the cutoff, is not waiting for anything.
-        if !meta.is_file() || meta.modified().is_ok_and(|m| m < cutoff) {
-            return;
-        }
+    // A readable entry that is no file is not waiting for anything.
+    if meta.is_some_and(|m| !m.is_file()) {
+        return;
     }
     let key = (kind, entry_key(mirror, name));
     if noted.contains(&key) {
@@ -508,14 +493,12 @@ pub struct StatusReport {
     pub errors: Vec<ErrorRow>,
     /// How many configured folders the report covers.
     pub mirrors: usize,
-    /// Whether a baseline cutoff is configured.
-    pub cutoff: bool,
     pub waiting: u64,
     pub unreadable: u64,
     pub waiting_oldest_secs: i64,
     /// `done` rows that have no note (see `mark_handled`).
     pub done_without_note: u64,
-    /// Recording files at or after the cutoff in the mirrors, handled or not.
+    /// Recording files in the mirrors, handled or not.
     pub files: u64,
     /// The latest modification time among those files.
     pub newest_modified: Option<SystemTime>,
@@ -535,7 +518,8 @@ impl std::fmt::Display for StatusReport {
         let error_ids: Vec<&str> = self.errors.iter().map(|e| e.id.as_str()).collect();
         writeln!(out, "error_ids={}", error_ids.join(","))?;
         writeln!(out, "mirrors={}", self.mirrors)?;
-        writeln!(out, "cutoff={}", if self.cutoff { "set" } else { "unset" })?;
+        // The baseline cutoff is gone (0.11.0); the line stays because a deployment's tooling reads the report line by line.
+        writeln!(out, "cutoff=unset")?;
         writeln!(out, "waiting={}", self.waiting)?;
         writeln!(out, "unreadable={}", self.unreadable)?;
         writeln!(out, "waiting_oldest_secs={}", self.waiting_oldest_secs)
@@ -551,14 +535,14 @@ impl std::fmt::Display for StatusReport {
 /// Every mirror of every kind is read; the counts are totals over all of
 /// them, and `mirrors` says how many folders that was.
 ///
-/// `waiting` counts the mirror files at or after the cutoff whose content has
+/// `waiting` counts the mirror files whose content has
 /// no final row (`done`, `no-speech`, `error`): the same test the processing
 /// path applies, by content hash, so a handled recording under a new name or
 /// with a new modification time is not waiting (R1). A mirror entry that
 /// cannot be read (its metadata or its content) is waiting too (F5) and is
-/// also counted in `unreadable`. Files before the cutoff are never read.
-/// A mirror whose listing fails, at the start or part-way, and also when no
-/// cutoff is set, is a mirror folder that could not be read.
+/// also counted in `unreadable`.
+/// A mirror whose listing fails, at the start or part-way, is a mirror
+/// folder that could not be read.
 ///
 /// There is a report only when the configuration, the index and every
 /// mirror folder could be read: if one of them cannot, the result is an
@@ -583,7 +567,6 @@ pub fn status(cfg: &Config) -> Result<StatusReport> {
     let (mut waiting, mut unreadable, mut oldest_secs) = (0u64, 0u64, 0i64);
     let (mut files, mut newest_modified) = (0u64, None::<SystemTime>);
     {
-        let cutoff: SystemTime = cfg.baseline_cutoff.map_or(SystemTime::UNIX_EPOCH, Into::into);
         let mut mirrors: Vec<(Kind, PathBuf)> = Vec::new();
         for kind in Kind::ALL {
             // A tree that cannot be walked is a folder that could not be read: no report.
@@ -627,13 +610,9 @@ pub fn status(cfg: &Config) -> Result<StatusReport> {
                     oldest_secs = oldest_secs.max(age(Some(meta.ctime())));
                     continue;
                 };
-                // Before the cutoff: ignored, and never read (R6).
-                if modified < cutoff {
-                    continue;
-                }
                 files += 1;
                 newest_modified = newest_modified.max(Some(modified));
-                // A file at or after the cutoff whose name is not valid text:
+                // A file whose name is not valid text:
                 // the watcher cannot process it, so it waits (F5).
                 if raw_name.to_str().is_none() {
                     waiting += 1;
@@ -680,7 +659,6 @@ pub fn status(cfg: &Config) -> Result<StatusReport> {
         error: count("error"),
         errors,
         mirrors: cfg.root_count(),
-        cutoff: cfg.baseline_cutoff.is_some(),
         waiting,
         unreadable,
         waiting_oldest_secs: oldest_secs,
@@ -719,10 +697,10 @@ fn handle(app: &App, rec: &Recording, operator: bool) -> Result<&'static str> {
     attempts += 1;
     // A recording whose earlier attempt did not finish keeps the kind, name and
     // recorded time of that first attempt (the row keeps them, spec 6.1), whichever
-    // mirror file is tried now. That attempt may have written the archive copy and
-    // the note already, and they are found again only under that identity: the
-    // same content retried from a mirror of the other kind, or under another name
-    // or time, must not get a second note or a second archive copy (R1).
+    // mirror file is tried now. That attempt may have written the note already,
+    // and it is found again only under that identity: the same content retried
+    // from a mirror of the other kind, or under another name or time, must not
+    // get a second note (R1).
     let first = row.as_ref();
     let rec = &Recording {
         kind: first.and_then(|r| Kind::parse(&r.kind)).unwrap_or(rec.kind),
@@ -749,7 +727,6 @@ fn handle(app: &App, rec: &Recording, operator: bool) -> Result<&'static str> {
         next_attempt_at: None,
         error_code: None,
         note_path: None,
-        archive_path: None,
     };
     // Recorded before the work starts: if this attempt takes the whole process
     // down (a crash inside the native speaker-separation library), a restart
@@ -762,7 +739,6 @@ fn handle(app: &App, rec: &Recording, operator: bool) -> Result<&'static str> {
             entry.status = h.status;
             entry.duration_secs = h.duration_secs;
             entry.note_path = Some(h.note_path);
-            entry.archive_path = Some(h.archive_path).filter(|p| !p.is_empty());
             println!("[{}] {id} secs={:.1}", h.status, started.elapsed().as_secs_f64());
         }
         // A permanent verdict is recorded only against the content it was given
@@ -786,9 +762,8 @@ fn handle(app: &App, rec: &Recording, operator: bool) -> Result<&'static str> {
     Ok(entry.status)
 }
 
-/// Transcribes, then writes the archive copy and the note, in that order
-/// (spec 4.1 step 4). What an interrupted run left is used again: its note
-/// is written anew in place, its archive copy is kept as it is.
+/// Transcribes, then writes the note (spec 4.1 step 4). What an interrupted
+/// run left is used again: its note is written anew in place.
 fn produce(app: &App, rec: &Recording) -> Result<Handled, Failure> {
     let cfg = app.cfg;
     // One request does it all: the server separates the speakers, transcribes
@@ -851,13 +826,6 @@ fn produce(app: &App, rec: &Recording) -> Result<Handled, Failure> {
                 .map_err(|e| io_error("note lookup", e))?;
         }
     }
-    // Where the source keeps the recordings itself (`archive_copies = false`) no copy is made, but a copy made
-    // earlier is still found and named in the row; without one the row's path is empty.
-    let archive_path = archive(cfg, rec)
-        .map_err(|e| io_error("archive", e))?
-        .map(|path| relative(&path, &cfg.archive_dir))
-        .unwrap_or_default();
-
     let notes_dir = cfg.notes_dir.join(rec.kind.notes_folder());
     fs::create_dir_all(&notes_dir).map_err(|e| io_error("notes folder", e))?;
     let note_path = existing.unwrap_or_else(|| note::note_path(&notes_dir, rec.recorded_at, rec.name));
@@ -880,12 +848,7 @@ fn produce(app: &App, rec: &Recording) -> Result<Handled, Failure> {
         .and_then(|_| fs::rename(&tmp, &note_path))
         .map_err(|e| io_error("note", e))?;
 
-    Ok(Handled {
-        status,
-        duration_secs,
-        note_path: relative(&note_path, &cfg.notes_dir),
-        archive_path,
-    })
+    Ok(Handled { status, duration_secs, note_path: relative(&note_path, &cfg.notes_dir) })
 }
 
 /// The turn speaker that is the phone's owner, when a voiceprint is there and
@@ -997,123 +960,6 @@ pub fn enroll(cfg: &Config, most: usize) -> Result<()> {
     Ok(())
 }
 
-/// The entries of a folder as (path, is a real folder, is a regular file),
-/// links not followed. A folder that is not there has none; any other
-/// failure is an error.
-fn entries(dir: &Path) -> io::Result<Vec<(PathBuf, bool, bool)>> {
-    let listing = match fs::read_dir(dir) {
-        Ok(listing) => listing,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(e) => return Err(e),
-    };
-    let mut out = Vec::new();
-    for entry in listing {
-        let entry = entry?;
-        let kind = entry.file_type()?;
-        out.push((entry.path(), kind.is_dir(), kind.is_file()));
-    }
-    Ok(out)
-}
-
-/// The regular files in one archive folder whose name starts with `prefix`.
-/// Copies in progress are left out, and so is anything that is not a regular
-/// file (a link is never followed); `others` says whether there was such an
-/// entry with that prefix.
-fn archived_in(month: &Path, prefix: &str, others: &mut bool) -> io::Result<Vec<PathBuf>> {
-    let named = |p: &Path| {
-        p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(prefix) && !n.ends_with(".part"))
-    };
-    let mut files = Vec::new();
-    for (path, _, is_file) in entries(month)? {
-        if named(&path) {
-            if is_file {
-                files.push(path);
-            } else {
-                *others = true;
-            }
-        }
-    }
-    Ok(files)
-}
-
-/// The same in every kind's, year's and month's folder except `own`. An
-/// archive that cannot be searched completely is an error, so that an
-/// incomplete search is never taken for "not archived yet".
-fn archived_elsewhere(cfg: &Config, own: &Path, prefix: &str) -> io::Result<Vec<PathBuf>> {
-    let mut found = Vec::new();
-    for kind in Kind::ALL {
-        for (year, is_dir, _) in entries(&cfg.archive_dir.join(kind.as_str()))? {
-            if !is_dir {
-                continue;
-            }
-            for (month, is_dir, _) in entries(&year)? {
-                if is_dir && month != own {
-                    found.extend(archived_in(&month, prefix, &mut false)?);
-                }
-            }
-        }
-    }
-    Ok(found)
-}
-
-/// Copies the recording into the archive (spec 6.2) as a full, separate copy,
-/// and checks that the copy has the recording's hash. A copy that is already
-/// there with the same hash, in any kind's or month's folder, is kept as it is.
-/// With `archive_copies = false` nothing is created or copied: the result is
-/// the copy an earlier run made, or none.
-fn archive(cfg: &Config, rec: &Recording) -> io::Result<Option<PathBuf>> {
-    let dir = cfg
-        .archive_dir
-        .join(rec.kind.as_str())
-        .join(format!("{:04}", rec.recorded_at.year()))
-        .join(format!("{:02}", rec.recorded_at.month()));
-    if cfg.archive_copies {
-        fs::create_dir_all(&dir)?;
-    }
-    let prefix = format!("{}_", &rec.sha256[..12]);
-    // An earlier, interrupted run may have archived this content already,
-    // also under another kind or month than this attempt would use.
-    // This attempt's own folder first: a copy there settles it without reading
-    // the rest of the archive. Never overwritten: it is this recording's copy
-    // already, or it is another recording's, whose id the new copy would take.
-    let mut taken = false;
-    for existing in archived_in(&dir, &prefix, &mut taken)? {
-        if copy_hashing(&existing, io::sink())? == rec.sha256 {
-            return Ok(Some(existing));
-        }
-        taken = true;
-    }
-    // Then the other folders, read only now: a copy of this content there is
-    // kept where it is; a file that only shares the id is another recording.
-    for existing in archived_elsewhere(cfg, &dir, &prefix)? {
-        if copy_hashing(&existing, io::sink())? == rec.sha256 {
-            return Ok(Some(existing));
-        }
-    }
-    if !cfg.archive_copies {
-        return Ok(None);
-    }
-    // No copy anywhere, and the id is taken in this folder by other content or
-    // by something that is not a regular file: nothing is replaced.
-    if taken {
-        return Err(io::Error::other("an archive entry with this id holds other content"));
-    }
-    // The name stays within 255 bytes: a long stem is cut, the extension kept.
-    let ext = Path::new(rec.name).extension().and_then(|e| e.to_str());
-    let ext = ext.map(|e| format!(".{e}")).unwrap_or_default();
-    let stem = note::fit(note::stem(rec.name), 255usize.saturating_sub(prefix.len() + ext.len()));
-    let dest = dir.join(format!("{prefix}{stem}{ext}"));
-    let part = dir.join(format!("{prefix}.part"));
-    let file = File::create(&part)?;
-    let copied = copy_hashing(rec.path, &file).and_then(|sha| file.sync_all().map(|_| sha));
-    if !matches!(&copied, Ok(sha) if *sha == rec.sha256) {
-        let _ = fs::remove_file(&part);
-        return Err(copied.err().unwrap_or_else(|| io::Error::other("the recording changed while it was copied")));
-    }
-    fs::rename(&part, &dest)?;
-    Ok(Some(dest))
-}
-
 /// Copies a file into `out` and returns the SHA-256 of what was read.
 fn copy_hashing(src: &Path, mut out: impl Write) -> io::Result<String> {
     let mut file = File::open(src)?;
@@ -1146,7 +992,7 @@ mod tests {
         fs::write(root.join("tree/phone/Call/b.m4a"), b"second").unwrap();
         fs::write(root.join("tree/phone/Call/notes.txt"), b"not a recording").unwrap();
         let text = format!(
-            "recording_trees = [\"{0}/tree\"]\narchive_dir = \"{0}/archive\"\narchive_copies = false\nnotes_dir = \"{0}/notes\"\nindex_path = \"{0}/index/index.sqlite\"\nserver_url = \"http://127.0.0.1:9\"\nmodel = \"m\"\nhotwords_file = \"{0}/hot.txt\"\n",
+            "recording_trees = [\"{0}/tree\"]\nnotes_dir = \"{0}/notes\"\nindex_path = \"{0}/index/index.sqlite\"\nserver_url = \"http://127.0.0.1:9\"\nmodel = \"m\"\nhotwords_file = \"{0}/hot.txt\"\n",
             root.display()
         );
         (root, Config::parse(&text).unwrap())
@@ -1170,10 +1016,10 @@ mod tests {
             ErrorRow { id: "call:0123456789ab".into(), source_name: "x.m4a".into(), error_code: Some("bad_audio".into()) },
             ErrorRow { id: "voice:ba9876543210".into(), source_name: "y.m4a".into(), error_code: None },
         ];
-        let text = StatusReport { index: true, done: 5, no_speech: 1, retrying: 2, error: 2, errors, cutoff: true, ..report }.to_string();
+        let text = StatusReport { index: true, done: 5, no_speech: 1, retrying: 2, error: 2, errors, ..report }.to_string();
         assert_eq!(
             text,
-            "index=ok\ndone=5\nno_speech=1\nretrying=2\nerror=2\nerror_ids=call:0123456789ab,voice:ba9876543210\nmirrors=1\ncutoff=set\nwaiting=2\nunreadable=0\nwaiting_oldest_secs=0\n"
+            "index=ok\ndone=5\nno_speech=1\nretrying=2\nerror=2\nerror_ids=call:0123456789ab,voice:ba9876543210\nmirrors=1\ncutoff=unset\nwaiting=2\nunreadable=0\nwaiting_oldest_secs=0\n"
         );
         fs::remove_dir_all(&root).unwrap();
     }

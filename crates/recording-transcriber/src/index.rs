@@ -44,7 +44,6 @@ pub struct Entry<'a> {
     pub next_attempt_at: Option<DateTime<Local>>,
     pub error_code: Option<&'a str>,
     pub note_path: Option<String>,
-    pub archive_path: Option<String>,
 }
 
 impl Index {
@@ -54,6 +53,7 @@ impl Index {
         }
         let conn = Connection::open(path).context("opening index")?;
         conn.busy_timeout(Duration::from_secs(30))?;
+        // `archive_path` is not written since 0.11.0 (NULL in new rows); it stays so that existing indexes open unchanged.
         conn.execute_batch(
             "CREATE TABLE IF NOT EXISTS recordings (
                 sha256 TEXT PRIMARY KEY,
@@ -201,13 +201,13 @@ impl Index {
     pub fn put(&self, e: &Entry) -> Result<()> {
         self.0.execute(
             "INSERT INTO recordings (sha256, kind, source_name, bytes, recorded_at, duration_secs,
-                 status, attempts, next_attempt_at, error_code, note_path, archive_path, processed_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+                 status, attempts, next_attempt_at, error_code, note_path, processed_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
              ON CONFLICT(sha256) DO UPDATE SET
                  duration_secs = excluded.duration_secs, status = excluded.status,
                  attempts = excluded.attempts, next_attempt_at = excluded.next_attempt_at,
                  error_code = excluded.error_code, note_path = excluded.note_path,
-                 archive_path = excluded.archive_path, processed_at = excluded.processed_at
+                 processed_at = excluded.processed_at
              WHERE recordings.status NOT IN ('done', 'no-speech')",
             params![
                 e.sha256,
@@ -221,7 +221,6 @@ impl Index {
                 e.next_attempt_at.map(|t| t.to_rfc3339()),
                 e.error_code,
                 e.note_path,
-                e.archive_path,
                 Local::now().to_rfc3339(),
             ],
         )?;

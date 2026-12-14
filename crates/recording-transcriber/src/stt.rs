@@ -160,7 +160,6 @@ mod tests {
             r#"
 call_mirror = "/tmp/rt-stt-test/call"
 voice_mirror = "/tmp/rt-stt-test/voice"
-archive_dir = "/tmp/rt-stt-test/archive"
 notes_dir = "/tmp/rt-stt-test/notes"
 index_path = "/tmp/rt-stt-test/index/index.sqlite"
 server_url = "{server_url}"
